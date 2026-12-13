@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Illustration of Danylo">
+<rect width="400" height="480" fill="#c6ff3d"/>
+<path d="M30 480c4-76 46-110 118-122h104c72 12 114 46 118 122z" fill="#151515"/>
+<path d="M158 296h84v70c0 24-18 40-42 40s-42-16-42-40z" fill="#c98f68"/>
+<path d="M158 330c24 22 60 22 84 0v18c-26 24-58 24-84 0z" fill="#a9714d"/>
+<path d="M148 358l52 54 52-54 26 14-78 92-78-92z" fill="#f4f4ef"/>
+<ellipse cx="122" cy="232" rx="15" ry="24" fill="#c98f68"/><ellipse cx="278" cy="232" rx="15" ry="24" fill="#c98f68"/>
+<path d="M126 168c0-56 148-56 148 0v76c0 58-34 92-74 92s-74-34-74-92z" fill="#dba57e"/>
+<path d="M126 236c6 30 20 34 34 30 24-8 56-8 80 0 14 4 28 0 34-30v12c0 58-34 92-74 92s-74-34-74-92z" fill="#5b3a26" opacity=".38"/>
+<path d="M116 214c-14-64-6-116 44-130 22-22 92-18 112 12 24 22 24 70 12 118l-10 2c0-34-4-52-18-64-36 10-78 4-104-18-16 16-26 40-26 82z" fill="#2c1c13"/>
+<path d="M156 132c34 18 74 20 108 10 10 4 14 14 16 26 4-30 0-56-18-72-30-18-84-14-106 36z" fill="#3d281b"/>
+<path d="M150 206q18-12 36-2M214 204q18-10 36 2" stroke="#2c1c13" stroke-width="8" fill="none" stroke-linecap="round"/>
+<circle cx="169" cy="226" r="6" fill="#151515"/><circle cx="231" cy="226" r="6" fill="#151515"/>
+<path d="M201 228l-9 34h18" stroke="#a9714d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M176 290q26 16 50-2" stroke="#6d3524" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>

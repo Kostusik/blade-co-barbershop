@@ -1,0 +1,166 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="text-4xl sm:text-5xl" aria-live="polite">{{ title() }}</h1>
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      class="btn btn-sm btn-quiet px-3"
+      [attr.aria-label]="span() === 7 ? 'Previous week' : 'Previous day'"
+      (click)="move(-1)"
+    >
+      <app-icon name="chevron-left" />
+    </button>
+    <button type="button" class="btn btn-sm btn-quiet" (click)="go({ date: today() })">Today</button>
+    <button
+      type="button"
+      class="btn btn-sm btn-quiet px-3"
+      [attr.aria-label]="span() === 7 ? 'Next week' : 'Next day'"
+      (click)="move(1)"
+    >
+      <app-icon name="chevron-right" />
+    </button>
+    <input
+      type="date"
+      class="input min-h-11 w-auto"
+      aria-label="Go to date"
+      [value]="day()"
+      (change)="pickDate($event)"
+    />
+  </div>
+</div>
+
+<div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by barber">
+  <button
+    type="button"
+    class="btn btn-sm border"
+    [class]="!barberId() ? 'border-lime text-lime' : 'border-line hover:border-lime'"
+    [attr.aria-pressed]="!barberId()"
+    (click)="go({ barber: null })"
+  >
+    All barbers
+  </button>
+  @if (barbers.hasValue()) {
+    @for (b of barbers.value(); track b.id) {
+      <button
+        type="button"
+        class="btn btn-sm border"
+        [class]="barberId() === b.id ? 'border-lime text-lime' : 'border-line hover:border-lime'"
+        [attr.aria-pressed]="barberId() === b.id"
+        (click)="go({ barber: b.id })"
+      >
+        {{ b.name }}
+      </button>
+    }
+  }
+  <label class="flex min-h-11 items-center gap-2.5 px-2 text-sm text-mute">
+    <input
+      type="checkbox"
+      class="size-5 accent-lime"
+      [checked]="showCancelled()"
+      (change)="showCancelled.set(!showCancelled())"
+    />
+    Show cancelled
+  </label>
+</div>
+
+@if (appointments.error(); as error) {
+  <app-load-error class="mt-6 block" [error]="error" (retry)="appointments.reload()" />
+} @else if (!appointments.hasValue()) {
+  <div class="skeleton mt-6 h-96" aria-busy="true"></div>
+} @else {
+  <!-- Phones: an agenda -->
+  <div class="mt-6 grid gap-8 md:hidden">
+    @if (isEmpty()) {
+      <p class="text-mute">No visits here.</p>
+    }
+    @for (column of columns(); track column.key) {
+      @if (column.appointments.length) {
+        <section>
+          <h2 class="mb-2 text-2xl">{{ column.title }}</h2>
+          <ul class="border-t border-line">
+            @for (a of column.appointments; track a.id) {
+              <li class="border-b border-line">
+                <button
+                  type="button"
+                  class="grid w-full grid-cols-[3.5rem_1fr_auto] items-center gap-x-3 py-3 text-left"
+                  (click)="open.set(a)"
+                >
+                  <span class="display text-2xl tabular-nums">{{ time(a.startsAt) }}</span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-semibold">{{ a.clientName }}</span>
+                    <span class="block truncate text-mute">{{ a.serviceName }}</span>
+                  </span>
+                  <app-status-badge [status]="a.status" />
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+
+  <!-- Tablets and up: a time grid -->
+  <div class="mt-6 hidden overflow-x-auto rounded-2xl border border-line md:block">
+    <div
+      class="grid min-w-max"
+      [style.grid-template-columns]="
+        '4rem repeat(' + columns().length + ', minmax(' + (span() === 7 ? 7 : 11) + 'rem, 1fr))'
+      "
+    >
+      <div class="border-b border-line bg-panel"></div>
+      @for (column of columns(); track column.key) {
+        <h2
+          class="truncate border-b border-l border-line bg-panel px-3 py-3 text-xl"
+          [class.text-lime]="column.key === today()"
+        >
+          {{ column.title }}
+        </h2>
+      }
+
+      <div class="relative" [style.height.px]="gridHeight()" aria-hidden="true">
+        @for (hour of hours(); track hour; let i = $index) {
+          <span class="absolute right-3 text-sm text-mute tabular-nums" [style.top.px]="i * hourHeight + 4"
+            >{{ hour }}:00</span
+          >
+        }
+      </div>
+      @for (column of columns(); track column.key) {
+        <ul
+          class="relative border-l border-line"
+          [style.height.px]="gridHeight()"
+          [style.background]="
+            'repeating-linear-gradient(var(--color-line) 0 1px, transparent 1px ' + hourHeight + 'px)'
+          "
+        >
+          @for (a of column.appointments; track a.id) {
+            <li
+              class="absolute right-1 pt-0.5"
+              [class]="a.status === 'cancelled' ? 'left-1/2' : 'left-1 z-10'"
+              [style.top.px]="top(a)"
+              [style.height.px]="height(a)"
+            >
+              <button
+                type="button"
+                class="flex size-full flex-col overflow-hidden rounded-lg border px-2 py-1 text-left text-sm leading-tight transition-colors"
+                [class]="eventStyle[a.status]"
+                [attr.aria-label]="
+                  time(a.startsAt) + ', ' + a.clientName + ', ' + a.serviceName + ', ' + a.status.replace('_', '-')
+                "
+                (click)="open.set(a)"
+              >
+                <span class="w-full truncate font-semibold">{{ time(a.startsAt) }} {{ a.clientName }}</span>
+                @if (height(a) > 50) {
+                  <span class="w-full truncate">{{ a.serviceName }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}
+
+@if (open(); as appointment) {
+  <app-appointment-dialog [appointment]="appointment" (closed)="open.set(null)" (changed)="appointments.reload()" />
+}

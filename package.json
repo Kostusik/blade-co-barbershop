@@ -1,0 +1,20 @@
+{
+  "name": "blade-co",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm ci --prefix server && npm ci --prefix client",
+    "db": "node scripts/local-db.mjs",
+    "db:migrate": "npm run db:migrate --prefix server",
+    "db:seed": "npm run db:seed --prefix server",
+    "db:reset": "npm run db:seed --prefix server -- --reset",
+    "predev": "node scripts/check-dev.mjs",
+    "dev": "concurrently -k -n api,web -c green,yellow \"npm run dev --prefix server\" \"npm start --prefix client\"",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "test": "npm test --prefix server && npm test --prefix client -- --watch=false",
+    "test:integration": "npm run test:integration --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

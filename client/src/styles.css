@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0a0a0a;
+  --color-panel: #151515;
+  --color-raised: #20201f;
+  --color-line: #343432;
+  --color-edge: #73736c; /* form control borders: 3:1 on ink and panel */
+  --color-bone: #f4f4ef;
+  --color-mute: #a8a8a0;
+  --color-lime: #c6ff3d;
+  --color-lime-soft: #d7ff78;
+  --color-danger: #ff8f7a;
+
+  --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+  body {
+    @apply min-h-dvh bg-ink font-sans text-base text-bone antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .display {
+    font-stretch: 70%;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-lime;
+  }
+  button:not(:disabled),
+  [role='button'],
+  select,
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+  ::selection {
+    @apply bg-lime text-ink;
+  }
+  dialog {
+    @apply m-auto;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.75);
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply min-h-11 px-4 text-sm;
+  }
+  .btn-primary {
+    @apply bg-lime text-ink enabled:hover:bg-lime-soft [a&]:hover:bg-lime-soft;
+  }
+  .btn-quiet {
+    @apply bg-raised text-bone enabled:hover:bg-line [a&]:hover:bg-line;
+  }
+  .btn-danger {
+    @apply bg-danger text-ink enabled:hover:brightness-110;
+  }
+
+  .link {
+    @apply inline-flex min-h-11 items-center gap-1.5 font-semibold text-bone underline decoration-lime decoration-2 underline-offset-4 transition-colors hover:text-lime;
+  }
+
+  .input {
+    @apply block min-h-12 w-full rounded-lg border border-edge bg-ink px-3.5 text-base text-bone transition-colors placeholder:text-mute hover:border-mute focus:border-lime focus:outline-none aria-invalid:border-danger;
+  }
+  textarea.input {
+    @apply py-3;
+  }
+
+  .notice {
+    @apply rounded-lg border border-danger/60 bg-danger/10 px-4 py-3 text-bone;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-panel;
+  }
+
+  /* The barber pole: diagonal stripes that travel by exactly one period, so the loop is seamless. */
+  .pole {
+    --period: 96px;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .pole::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--period) * -2) 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-lime) 0 24px,
+      var(--color-ink) 24px 36px,
+      var(--color-bone) 36px 60px,
+      var(--color-ink) 60px 67.882px
+    );
+    animation: pole 7s linear infinite;
+  }
+  .pole::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(10 10 10 / 0.75), transparent 35%, transparent 60%, rgb(10 10 10 / 0.85));
+  }
+}
+
+/* One stripe period measured vertically: 67.882px * sqrt(2) = 96px */
+@keyframes pole {
+  to {
+    transform: translateY(-96px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 320ms var(--ease-out-strong) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

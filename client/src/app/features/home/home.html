@@ -1,0 +1,125 @@
+<section class="relative overflow-hidden border-b border-line">
+  <div class="pole absolute inset-y-0 right-0 w-14 sm:w-28 lg:w-64" aria-hidden="true"></div>
+  <div class="shell relative flex min-h-[min(44rem,calc(100dvh-4rem))] flex-col justify-center gap-10 py-14">
+    <div class="max-w-4xl pr-14 sm:pr-28 lg:pr-0">
+      <h1 class="text-[clamp(3.75rem,17vw,8rem)] leading-[0.86]">
+        <span class="block">Good haircut.</span> <span class="block">No phone calls.</span>
+      </h1>
+      <p class="mt-6 max-w-md text-lg text-mute">Pick a barber, pick a time, show up. Booking takes about a minute.</p>
+      <a routerLink="/book" class="btn btn-primary mt-8 min-h-14 px-7 text-lg">Book a visit</a>
+    </div>
+
+    <div class="min-h-24 max-w-md pr-14 sm:pr-0">
+      @if (next.hasValue() && next.value(); as slot) {
+        <a
+          routerLink="/book"
+          [queryParams]="{ service: slot.service.id, barber: slot.barber.id, date: slot.date, time: slot.time }"
+          class="group flex animate-rise items-center justify-between gap-4 rounded-xl border border-line bg-ink p-4 transition-colors hover:border-lime"
+        >
+          <span>
+            <span class="block text-sm text-mute">Next free chair</span>
+            <span class="display mt-1 block text-3xl">{{ relativeDay(slot.date) }}, {{ slot.time }}</span>
+            <span class="mt-1 block">{{ slot.service.name }} with {{ slot.barber.name }}</span>
+          </span>
+          <app-icon name="arrow-right" class="text-lime" />
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="services" class="shell py-16 sm:py-24" aria-labelledby="services-title">
+  <h2 id="services-title" class="text-5xl sm:text-7xl">Services and prices</h2>
+
+  @if (services.error(); as error) {
+    <app-load-error class="mt-8 block" [error]="error" (retry)="services.reload()" />
+  } @else if (services.hasValue()) {
+    <ul class="mt-8 border-t border-line">
+      @for (service of services.value(); track service.id) {
+        <li class="border-b border-line">
+          <a
+            routerLink="/book"
+            [queryParams]="{ service: service.id }"
+            [attr.aria-label]="
+              'Book ' + service.name + ', ' + service.durationMin + ' minutes, ' + service.price + ' hryvnias'
+            "
+            class="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-5 transition-colors hover:bg-panel sm:grid-cols-[1.1fr_1.4fr_auto_auto] sm:px-4"
+          >
+            <span class="display text-3xl group-hover:text-lime sm:text-4xl">{{ service.name }}</span>
+            <span class="order-3 col-span-2 text-mute sm:order-none sm:col-span-1">{{ service.description }}</span>
+            <span class="order-4 text-mute sm:order-none">{{ service.durationMin }} min</span>
+            <span class="display text-3xl text-lime tabular-nums sm:w-28 sm:text-right sm:text-4xl">{{
+              service.price | price
+            }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="mt-8 grid gap-3" aria-busy="true">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton h-20"></div>
+      }
+    </div>
+  }
+</section>
+
+<section id="barbers" class="border-y border-line bg-panel py-16 sm:py-24" aria-labelledby="barbers-title">
+  <div class="shell">
+    <h2 id="barbers-title" class="text-5xl sm:text-7xl">Who holds the scissors</h2>
+
+    @if (barbers.error(); as error) {
+      <app-load-error class="mt-8 block" [error]="error" (retry)="barbers.reload()" />
+    } @else if (barbers.hasValue()) {
+      <ul class="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        @for (barber of barbers.value(); track barber.id) {
+          <li class="flex flex-col">
+            <app-avatar
+              class="aspect-square w-full rounded-xl text-7xl sm:aspect-[5/6]"
+              [name]="barber.name"
+              [src]="barber.photoUrl"
+            />
+            <h3 class="mt-5 text-3xl">{{ barber.name }}</h3>
+            <p class="mt-1 text-mute">{{ barber.title }}, works {{ workingDays(barber) }}</p>
+            <p class="mt-3 mb-5">{{ barber.bio }}</p>
+            <a routerLink="/book" [queryParams]="{ barber: barber.id }" class="btn btn-quiet mt-auto self-start">
+              Book with {{ barber.name.split(' ')[0] }}
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton aspect-[5/6] bg-raised"></div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="shell grid gap-12 py-16 sm:py-24 md:grid-cols-2" aria-labelledby="visit-title">
+  <div>
+    <h2 id="visit-title" class="text-5xl sm:text-7xl">Find us in the old town</h2>
+    <address class="mt-6 text-lg not-italic">
+      {{ shop.address }}<br />
+      <a [href]="shop.phoneHref" class="link">{{ shop.phone }}</a>
+    </address>
+    <p class="mt-4 max-w-md text-mute">
+      Plans changed? Cancel online up to {{ shop.cancelWindowHours }} hours before your visit. You pay at the shop, by
+      card or cash.
+    </p>
+    <a routerLink="/book" class="btn btn-primary mt-8">Book a visit</a>
+  </div>
+
+  @if (barbers.hasValue()) {
+    <dl class="self-end border-t border-line">
+      @for (day of openingHours(); track day.name) {
+        <div class="flex justify-between border-b border-line py-3">
+          <dt>{{ day.name }}</dt>
+          <dd class="tabular-nums" [class.text-mute]="day.hours === 'Closed'">{{ day.hours }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</section>

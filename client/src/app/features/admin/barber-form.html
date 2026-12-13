@@ -1,0 +1,139 @@
+<a routerLink="/admin/barbers" class="link"><app-icon name="arrow-left" /> All barbers</a>
+<h1 class="mt-3 text-5xl">{{ isNew() ? 'New barber' : 'Edit barber' }}</h1>
+
+@if (data.error(); as error) {
+  <app-load-error class="mt-8 block" [error]="error" (retry)="data.reload()" />
+} @else if (!data.hasValue()) {
+  <div class="skeleton mt-8 h-96 max-w-2xl" aria-busy="true"></div>
+} @else if (missing()) {
+  <p class="mt-6 text-mute">This barber does not exist or has been deleted.</p>
+} @else {
+  <form class="mt-8 grid max-w-2xl gap-10" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="grid gap-5">
+      <div class="flex items-center gap-5">
+        <app-avatar class="h-32 w-28 rounded-xl text-4xl" [name]="form.controls.name.value" [src]="photoPreview()" />
+        <div>
+          <label
+            class="btn btn-sm btn-quiet focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-lime"
+          >
+            {{ photoPreview() ? 'Change photo' : 'Add photo' }}
+            <input type="file" accept="image/*" class="sr-only" (change)="pickPhoto($event)" />
+          </label>
+          <p class="mt-2 text-sm text-mute">Portrait works best. We crop it for you.</p>
+          @if (photoError()) {
+            <p role="alert" class="mt-1 text-sm text-danger">{{ photoError() }}</p>
+          }
+        </div>
+      </div>
+      <app-text-field label="Name" [control]="form.controls.name" />
+      <app-text-field label="Job title" [control]="form.controls.title" />
+      <app-text-field label="Short bio" [multiline]="true" [control]="form.controls.bio" />
+    </section>
+
+    <fieldset [attr.aria-describedby]="servicesError() ? 'services-error' : null">
+      <legend class="display mb-3 text-2xl">Services</legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        @for (service of data.value().services; track service.id) {
+          <label class="flex min-h-12 items-center gap-3 rounded-lg border border-line bg-panel px-4 hover:border-mute">
+            <input
+              type="checkbox"
+              class="size-5 accent-lime"
+              [checked]="serviceIds().has(service.id)"
+              (change)="toggleService(service.id)"
+            />
+            {{ service.name }}
+          </label>
+        }
+      </div>
+      @if (servicesError()) {
+        <p id="services-error" class="mt-2 text-sm text-danger">Choose at least one service.</p>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend class="display mb-3 text-2xl">Working hours</legend>
+      <ul class="border-t border-line">
+        @for (day of week; track day.weekday) {
+          <li
+            [formGroup]="day.group"
+            class="flex min-h-16 flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-line py-2"
+          >
+            <label class="flex min-h-11 items-center gap-3">
+              <input type="checkbox" class="size-5 accent-lime" formControlName="works" /> {{ day.name }}
+            </label>
+            @if (day.group.controls.works.value) {
+              <div class="flex items-center gap-2">
+                <select
+                  class="input min-h-11 w-[5.25rem] px-2"
+                  formControlName="start"
+                  [attr.aria-label]="day.name + ', from'"
+                >
+                  @for (t of times; track t) {
+                    <option [value]="t">{{ t }}</option>
+                  }
+                </select>
+                <span aria-hidden="true">–</span>
+                <select
+                  class="input min-h-11 w-[5.25rem] px-2"
+                  formControlName="end"
+                  [attr.aria-label]="day.name + ', to'"
+                >
+                  @for (t of times; track t) {
+                    <option [value]="t">{{ t }}</option>
+                  }
+                </select>
+              </div>
+            } @else {
+              <span class="text-mute">Day off</span>
+            }
+            @if (day.group.errors?.['range']) {
+              <p role="alert" class="w-full text-sm text-danger">Closing time must be after opening time.</p>
+            }
+          </li>
+        }
+      </ul>
+      @if (weekError()) {
+        <p class="mt-2 text-sm text-danger">Choose at least one working day.</p>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend class="display mb-1 text-2xl">Days off</legend>
+      <p class="mb-3 text-mute">Vacation, sick leave or a single free day. Leave the second date empty for one day.</p>
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="grid gap-1.5 text-sm">From <input #from type="date" class="input" [min]="today()" /></label>
+        <label class="grid gap-1.5 text-sm"
+          >To <input #to type="date" class="input" [min]="from.value || today()"
+        /></label>
+        <button type="button" class="btn btn-quiet" (click)="addDaysOff(from, to)">Add</button>
+      </div>
+      @if (daysOff().length) {
+        <ul class="mt-4 flex flex-wrap gap-2">
+          @for (day of daysOff(); track day) {
+            <li class="flex items-center rounded-lg bg-raised pl-3">
+              {{ formatDay(day) }}
+              <button
+                type="button"
+                class="grid size-11 place-items-center hover:text-danger"
+                [attr.aria-label]="'Remove ' + formatDay(day)"
+                (click)="removeDayOff(day)"
+              >
+                <app-icon name="x" class="size-4" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </fieldset>
+
+    <div>
+      @if (error()) {
+        <p role="alert" class="notice mb-4">{{ error() }}</p>
+      }
+      <div class="flex flex-wrap gap-3">
+        <button class="btn btn-primary" [disabled]="pending()">{{ pending() ? 'Saving…' : 'Save barber' }}</button>
+        <a routerLink="/admin/barbers" class="btn btn-quiet">Discard changes</a>
+      </div>
+    </div>
+  </form>
+}

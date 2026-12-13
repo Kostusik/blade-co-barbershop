@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Illustration of Ostap">
+<rect width="400" height="480" fill="#3a3a37"/>
+<path d="M16 480c4-80 52-112 130-124h108c78 12 126 44 130 124z" fill="#f4f4ef"/>
+<path d="M112 366l36-10 14 124h-44zM288 366l-36-10-14 124h44z" fill="#c6ff3d"/>
+<path d="M152 290h96v66c0 26-20 44-48 44s-48-18-48-44z" fill="#b97f5b"/>
+<ellipse cx="116" cy="222" rx="16" ry="25" fill="#c08862"/><ellipse cx="284" cy="222" rx="16" ry="25" fill="#c08862"/>
+<path d="M120 172c0-100 160-100 160 0v72c0 60-36 96-80 96s-80-36-80-96z" fill="#d29b74"/>
+<path d="M150 118c18-18 44-22 62-16" stroke="#e7bb9a" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M118 208c8 34 16 44 34 44 16-14 80-14 96 0 18 0 26-10 34-44 10 70 0 128-30 158-28 28-76 28-104 0-30-30-40-88-30-158z" fill="#8a4320"/>
+<path d="M140 300c16 50 34 74 60 84 26-10 44-34 60-84-6 56-26 88-60 98-34-10-54-42-60-98z" fill="#6d3317"/>
+<path d="M200 262c-18-12-44-6-56 14 22 8 44 6 56-4 12 10 34 12 56 4-12-20-38-26-56-14z" fill="#a4552b"/>
+<path d="M178 286q22 14 44 0-22-4-44 0z" fill="#5a1f17"/>
+<path d="M144 192q20-14 40-2M216 190q20-12 40 2" stroke="#6d3317" stroke-width="10" fill="none" stroke-linecap="round"/>
+<circle cx="166" cy="212" r="6" fill="#151515"/><circle cx="234" cy="212" r="6" fill="#151515"/>
+<path d="M201 214l-10 34h20" stroke="#a36b49" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

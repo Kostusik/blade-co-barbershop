@@ -1,0 +1,260 @@
+<section class="shell max-w-4xl py-8 sm:py-14">
+  @if (booked(); as visit) {
+    <div class="animate-rise">
+      <h1 #heading tabindex="-1" class="text-5xl outline-none sm:text-7xl">You're booked</h1>
+      <p class="mt-4 max-w-lg text-lg text-mute">
+        {{ visit.serviceName }} with {{ visit.barberName }}, {{ formatDayLong(date()!) }} at {{ time() }}. We're
+        emailing you the details.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a routerLink="/account" class="btn btn-primary">See my visits</a>
+        <a routerLink="/" class="btn btn-quiet">Back to home</a>
+      </div>
+    </div>
+  } @else {
+    <nav aria-label="Booking steps">
+      <ol class="grid grid-cols-4 gap-2">
+        @for (item of steps; track item.id; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="group block min-h-11 w-full text-left text-sm disabled:cursor-default"
+              [disabled]="i >= stepIndex()"
+              [attr.aria-current]="i === stepIndex() ? 'step' : null"
+              [attr.aria-label]="i < stepIndex() ? 'Change ' + item.label.toLowerCase() : item.label"
+              (click)="goTo(item.id)"
+            >
+              <span class="block h-1 rounded-full" [class]="i <= stepIndex() ? 'bg-lime' : 'bg-line'"></span>
+              <span
+                class="mt-2 block font-medium group-enabled:underline group-enabled:underline-offset-4"
+                [class.text-mute]="i > stepIndex()"
+                >{{ item.label }}</span
+              >
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    @if (catalog.error(); as error) {
+      <app-load-error class="mt-8 block" [error]="error" (retry)="catalog.reload()" />
+    } @else if (!catalog.hasValue()) {
+      <div class="mt-8 grid gap-3" aria-busy="true">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton h-24"></div>
+        }
+      </div>
+    } @else {
+      <h1 #heading tabindex="-1" class="mt-8 text-5xl outline-none sm:text-6xl">{{ currentStep().title }}</h1>
+
+      @if (selectedService(); as service) {
+        @if (step() !== 'confirm') {
+          <p class="mt-3 text-mute">
+            {{ service.name }}, {{ service.durationMin }} min, {{ service.price | price }}
+            @if (step() === 'time') {
+              with {{ selectedBarber()?.name ?? 'any free barber' }}
+            }
+          </p>
+        }
+      }
+
+      @switch (step()) {
+        @case ('service') {
+          <ul class="mt-6 grid animate-rise gap-3 sm:grid-cols-2">
+            @for (service of serviceOptions(); track service.id) {
+              <li>
+                <button
+                  type="button"
+                  class="grid size-full grid-cols-[1fr_auto] content-start gap-x-4 gap-y-2 rounded-xl border border-line bg-panel p-5 text-left transition-colors hover:border-lime"
+                  (click)="choose({ service: service.id })"
+                >
+                  <span class="display text-3xl">{{ service.name }}</span>
+                  <span class="display text-3xl text-lime">{{ service.price | price }}</span>
+                  <span class="text-mute">{{ service.description }}</span>
+                  <span class="text-right whitespace-nowrap text-mute">{{ service.durationMin }} min</span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (selectedBarber(); as barber) {
+            <p class="mt-5 flex flex-wrap items-center gap-x-3 text-mute">
+              Showing services by {{ barber.name }}.
+              <button type="button" class="link" (click)="goTo('barber')">Show all services</button>
+            </p>
+          }
+        }
+
+        @case ('barber') {
+          <ul class="mt-6 grid animate-rise gap-3 sm:grid-cols-2">
+            <li>
+              <button
+                type="button"
+                class="flex size-full items-center gap-4 rounded-xl border border-line bg-panel p-4 text-left transition-colors hover:border-lime"
+                (click)="choose({ barber: 'any' })"
+              >
+                <span class="pole relative size-20 shrink-0 rounded-lg" aria-hidden="true"></span>
+                <span>
+                  <span class="display block text-2xl">Any free barber</span>
+                  <span class="mt-1 block text-mute">The widest choice of times</span>
+                </span>
+              </button>
+            </li>
+            @for (barber of barberOptions(); track barber.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex size-full items-center gap-4 rounded-xl border border-line bg-panel p-4 text-left transition-colors hover:border-lime"
+                  (click)="choose({ barber: barber.id })"
+                >
+                  <app-avatar class="size-20 rounded-lg text-3xl" [name]="barber.name" [src]="barber.photoUrl" />
+                  <span>
+                    <span class="display block text-2xl">{{ barber.name }}</span>
+                    <span class="mt-1 block text-mute">{{ barber.title }}</span>
+                    <span class="block text-mute">{{ workingDays(barber) }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (!barberOptions().length) {
+            <p class="mt-6 text-mute">Nobody offers this service right now. Please choose another one.</p>
+          }
+        }
+
+        @case ('time') {
+          @if (error() || slotGone()) {
+            <p role="alert" class="notice mt-6">
+              {{ error() ?? 'That time is no longer free. Please pick another one.' }}
+            </p>
+          }
+          @if (availability.error(); as error) {
+            <app-load-error class="mt-6 block" [error]="error" (retry)="availability.reload()" />
+          } @else if (!availability.hasValue()) {
+            <div class="mt-6 grid gap-6" aria-busy="true">
+              <div class="skeleton h-24"></div>
+              <div class="skeleton h-48"></div>
+            </div>
+          } @else if (noFreeDays()) {
+            <div class="mt-6">
+              <p class="text-mute">No free times in the next {{ shop.horizonDays }} days.</p>
+              <button type="button" class="btn btn-quiet mt-4" (click)="goTo('barber')">Choose another barber</button>
+            </div>
+          } @else {
+            <div class="animate-rise">
+              <div
+                #dayStrip
+                role="group"
+                aria-label="Day"
+                class="-mx-5 mt-6 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-2 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+              >
+                @for (day of days(); track day.date) {
+                  <button
+                    type="button"
+                    class="flex w-16 shrink-0 snap-start flex-col items-center rounded-xl border py-2.5 transition-colors disabled:cursor-not-allowed disabled:border-transparent disabled:text-mute disabled:line-through"
+                    [class]="
+                      day.date === activeDate()
+                        ? 'border-lime bg-lime text-ink'
+                        : 'border-line bg-panel enabled:hover:border-lime'
+                    "
+                    [disabled]="!day.slots.length"
+                    [attr.aria-pressed]="day.date === activeDate()"
+                    [attr.aria-label]="formatDayLong(day.date) + (day.slots.length ? '' : ', no free times')"
+                    (click)="activeDate.set(day.date)"
+                  >
+                    <span class="text-sm">{{ formatWeekday(day.date) }}</span>
+                    <span class="display text-3xl">{{ dayNumber(day.date) }}</span>
+                    <span class="text-sm">{{ formatMonth(day.date) }}</span>
+                  </button>
+                }
+              </div>
+
+              <h2 class="mt-6 text-2xl" aria-live="polite">{{ formatDayLong(activeDate()!) }}</h2>
+              @for (group of slotGroups(); track group.label) {
+                <h3 class="mt-5 mb-2 font-sans text-base font-medium text-mute" style="font-stretch: 100%">
+                  {{ group.label }}
+                </h3>
+                <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+                  @for (slot of group.slots; track slot.startsAt) {
+                    <button
+                      type="button"
+                      class="min-h-12 rounded-lg border border-line bg-panel font-semibold tabular-nums transition-colors hover:border-lime hover:bg-lime hover:text-ink"
+                      (click)="choose({ date: activeDate()!, time: slot.time })"
+                    >
+                      {{ slot.time }}
+                    </button>
+                  }
+                </div>
+              }
+              <p class="mt-6 text-sm text-mute">All times are Kyiv time, where the shop is.</p>
+            </div>
+          }
+        }
+
+        @case ('confirm') {
+          @if (availability.error(); as error) {
+            <app-load-error class="mt-6 block" [error]="error" (retry)="availability.reload()" />
+          } @else if (!selectedSlot()) {
+            <div class="skeleton mt-6 h-72" aria-busy="true"></div>
+          } @else {
+            <div class="mt-6 max-w-lg animate-rise">
+              <dl class="divide-y divide-line rounded-2xl border border-line bg-panel px-5">
+                <div class="py-4">
+                  <dt class="text-sm text-mute">When</dt>
+                  <dd class="display mt-1 text-3xl">{{ formatDayLong(date()!) }}, {{ time() }}</dd>
+                </div>
+                <div class="flex items-end justify-between gap-4 py-4">
+                  <div>
+                    <dt class="text-sm text-mute">Service</dt>
+                    <dd class="mt-1 text-lg">
+                      {{ selectedService()!.name }}, {{ selectedService()!.durationMin }} min
+                    </dd>
+                  </div>
+                  <dd class="display text-3xl text-lime">{{ selectedService()!.price | price }}</dd>
+                </div>
+                <div class="py-4">
+                  <dt class="text-sm text-mute">Barber</dt>
+                  <dd class="mt-1 text-lg">{{ selectedBarber()?.name ?? 'Any free barber' }}</dd>
+                </div>
+              </dl>
+              <p class="mt-4 text-mute">
+                You pay at the shop. Free online cancellation up to {{ shop.cancelWindowHours }} hours before the visit.
+              </p>
+              @if (error()) {
+                <p role="alert" class="notice mt-4">{{ error() }}</p>
+              }
+
+              @if (!auth.ready()) {
+                <div class="skeleton mt-6 h-14"></div>
+              } @else if (auth.user()?.role === 'client') {
+                <button
+                  type="button"
+                  class="btn btn-primary mt-6 min-h-14 w-full text-lg"
+                  [disabled]="pending()"
+                  (click)="confirm()"
+                >
+                  {{ pending() ? 'Booking…' : 'Confirm booking' }}
+                </button>
+              } @else if (auth.user()) {
+                <p class="notice mt-6">You're logged in as an admin. Log in with a client account to book a visit.</p>
+              } @else {
+                <a
+                  routerLink="/login"
+                  [queryParams]="loginParams()"
+                  class="btn btn-primary mt-6 min-h-14 w-full text-lg"
+                >
+                  Log in to confirm
+                </a>
+                <a routerLink="/register" [queryParams]="loginParams()" class="btn btn-quiet mt-3 w-full">
+                  Create an account
+                </a>
+              }
+              <button type="button" class="link mt-4" (click)="goTo('time')">
+                <app-icon name="arrow-left" /> Choose another time
+              </button>
+            </div>
+          }
+        }
+      }
+    }
+  }
+</section>
