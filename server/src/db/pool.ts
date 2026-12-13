@@ -21,6 +21,11 @@ export const pool: Pool = mysql.createPool({
   connectionLimit: 10,
 });
 
+// Column defaults use CURRENT_TIMESTAMP, which follows the session time zone.
+pool.on('connection', (connection) => {
+  connection.query("SET time_zone = '+00:00'");
+});
+
 export type Db = Pool | PoolConnection;
 
 export async function rows<T>(db: Db, sql: string, params: unknown[] = []): Promise<T[]> {

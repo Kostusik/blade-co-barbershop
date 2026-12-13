@@ -16,7 +16,7 @@ export async function migrate(): Promise<void> {
     await db.query(
       `CREATE TABLE IF NOT EXISTS schema_migrations (
          name VARCHAR(190) PRIMARY KEY,
-         applied_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())
+         applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
        )`,
     );
     const [done] = await db.query<RowDataPacket[]>('SELECT name FROM schema_migrations');

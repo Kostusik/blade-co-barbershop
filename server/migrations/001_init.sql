@@ -5,7 +5,7 @@ CREATE TABLE users (
   phone         VARCHAR(20)  NOT NULL,
   password_hash CHAR(60)     NOT NULL,
   role          ENUM('client', 'admin') NOT NULL DEFAULT 'client',
-  created_at    DATETIME     NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_users_email (email)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
@@ -15,7 +15,7 @@ CREATE TABLE refresh_tokens (
   token_hash CHAR(64)     NOT NULL,
   expires_at DATETIME     NOT NULL,
   rotated_at DATETIME     NULL,
-  created_at DATETIME     NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_refresh_hash (token_hash),
   CONSTRAINT fk_refresh_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
@@ -87,7 +87,7 @@ CREATE TABLE appointments (
   ends_at      DATETIME      NOT NULL,
   price        DECIMAL(8, 2) NOT NULL,
   status       ENUM('confirmed', 'completed', 'cancelled', 'no_show') NOT NULL DEFAULT 'confirmed',
-  created_at   DATETIME      NOT NULL DEFAULT (UTC_TIMESTAMP()),
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   active_start DATETIME GENERATED ALWAYS AS (IF(status = 'cancelled', NULL, starts_at)) STORED,
   UNIQUE KEY uq_appt_slot (barber_id, active_start),
   KEY ix_appt_barber_start (barber_id, starts_at),

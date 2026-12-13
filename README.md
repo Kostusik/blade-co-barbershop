@@ -183,9 +183,9 @@ The client shows the time zone, booking horizon and cancellation window too. If 
 
 ## Deploy for free
 
-**1. Database: Aiven.** Create a free MySQL service. Copy the host, port, user, password and the CA certificate.
+**1. Database: TiDB Cloud.** Create a free Starter instance (MySQL-compatible, no card needed). In **Connect**, copy the host, port (4000) and user, and generate a password. TiDB does not enforce `CHECK` constraints by default; the API validates the same rules.
 
-**2. API: Render.** Choose **New → Blueprint** and select this repository; [`render.yaml`](render.yaml) describes the service. Fill in the `DB_*` values and `CLIENT_URL`. Paste the CA certificate into `DB_SSL_CA`. Tables and demo data are created on the first start. Emails go to the Render log until you set `MAIL_MODE=smtp`; Render's free plan blocks common SMTP ports, so check that your provider offers another one (for example, 2525).
+**2. API: Render.** Choose **New → Blueprint** and select this repository; [`render.yaml`](render.yaml) describes the service. Fill in the `DB_*` values and `CLIENT_URL`. The database, tables and demo data are created on the first start. Emails go to the Render log until you set `MAIL_MODE=smtp`; Render's free plan blocks common SMTP ports, so check that your provider offers another one (for example, 2525).
 
 **3. Client: Vercel.** Put your Render address into [`client/vercel.json`](client/vercel.json) instead of `YOUR-API`, then import the repository with **Root Directory** set to `client`. Vercel forwards `/api` to Render, so the browser sees one origin and the session cookie works in every browser.
 
